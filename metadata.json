@@ -1,0 +1,8 @@
+{
+  "name": "Sinematik: Dari Framing hingga Layar Lebar",
+  "description": "Media Pembelajaran Interaktif (MPI) PSPT SMK Kurikulum Merdeka — Framing, Pergerakan Kamera, Editing Sinematik, Evaluasi, dan Penilaian Inklusif WCAG 2.1 AA.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

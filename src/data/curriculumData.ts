@@ -1,0 +1,1057 @@
+import {
+  AudioLayerItem,
+  CameraAngleItem,
+  CameraMovementItem,
+  CaseStudyPrompt,
+  ChecklistItem,
+  DirectorGameScenario,
+  EditingCutItem,
+  QuizQuestion,
+  RubricCriterion,
+  ShotType,
+  TimelineChallenge,
+  WorkflowStage,
+} from '../types/curriculum';
+
+export const LEARNING_OUTCOMES = [
+  {
+    code: 'TP 1',
+    title: 'Identifikasi & Fungsi Shot Sinematik',
+    description:
+      'Membedakan 10 tipe shot (ELS hingga POV) beserta fungsi naratif dan dampak emosionalnya dalam produksi program TV dan film.',
+    chapter: 'Bab 1',
+  },
+  {
+    code: 'TP 2',
+    title: 'Teknik Pengambilan Gambar & Tata Cahaya',
+    description:
+      'Menerapkan sudut kamera, pergerakan kamera, komposisi visual, segitiga eksposur 180-degree rule, dan three-point lighting secara aman.',
+    chapter: 'Bab 2',
+  },
+  {
+    code: 'TP 3',
+    title: 'Alur Kerja Editing & Desain Audio-Warna',
+    description:
+      'Menyusun alur post-production, memilih jenis potongan (J-Cut, L-Cut, Match Cut), koreksi warna, dan tata suara ramah aksesibilitas.',
+    chapter: 'Bab 3',
+  },
+];
+
+export const SHOT_TYPES: ShotType[] = [
+  {
+    id: 'els',
+    code: 'ELS',
+    name: 'Extreme Long Shot',
+    category: 'Wide / Lingkungan',
+    framingGuide: 'Subjek manusia tampak sangat kecil (kurang dari 10% tinggi layar), lanskap atau arsitektur mendominasi bingkai.',
+    narrativeFunction: 'Berfungsi sebagai establishing shot untuk memperkenalkan lokasi geografis, skala ruang, dan atmosfer waktu cerita.',
+    emotionalImpact: 'Menimbulkan kesan kesendirian, keterasingan, kebesaran alam, atau ketegangan awal sebelum masuk ke konflik tokoh.',
+    industryExample: 'Adegan pembuka dokumenter Jejak Petualang saat menyorot puncak gunung dan pendaki dari kejauhan.',
+    scale: 0.45,
+    offsetY: 22,
+  },
+  {
+    id: 'ls',
+    code: 'LS',
+    name: 'Long Shot (Wide Shot)',
+    category: 'Wide / Lingkungan',
+    framingGuide: 'Seluruh tubuh subjek terlihat jelas dengan ruang atas (headroom) dan ruang bawah (footroom) yang cukup luas terhadap lingkungan sekitar.',
+    narrativeFunction: 'Menunjukkan hubungan fisik antara tokoh dengan ruang gerak dan properti di sekitarnya.',
+    emotionalImpact: 'Memberikan rasa aman dan orientasi ruang kepada penonton agar memahami posisi tokoh.',
+    industryExample: 'Liputan berita lapangan ketika reporter berdiri di depan gedung balai kota sambil menunjuk keramaian.',
+    scale: 0.65,
+    offsetY: 14,
+  },
+  {
+    id: 'fs',
+    code: 'FS',
+    name: 'Full Shot',
+    category: 'Wide / Lingkungan',
+    framingGuide: 'Tubuh subjek terbingkai penuh dari ujung kepala hingga ujung kaki hampir memenuhi tinggi bingkai (16:9).',
+    narrativeFunction: 'Memperlihatkan aksi tubuh penuh, bahasa tubuh, koreografi gerakan, serta kostum karakter secara utuh.',
+    emotionalImpact: 'Menonjolkan postur, kesiapan aksi, atau kekakuan karakter sebelum bergerak.',
+    industryExample: 'Adegan host acara ragam televisi saat memasuki panggung studio dengan busana adat.',
+    scale: 0.88,
+    offsetY: 6,
+  },
+  {
+    id: 'mls',
+    code: 'MLS',
+    name: 'Medium Long Shot (Knee Shot)',
+    category: 'Medium / Interaksi',
+    framingGuide: 'Memotong bingkai tepat di sekitar lutut subjek ke atas; dikenal juga sebagai Cowboy Shot dalam sejarah film klasik.',
+    narrativeFunction: 'Menjaga keseimbangan antara ekspresi wajah yang mulai terbaca dengan gerak tangan atau properti di pinggang.',
+    emotionalImpact: 'Menciptakan rasa siap bertindak, ketegasan, atau antisipasi pertemuan dua tokoh.',
+    industryExample: 'Reporter investigasi berjalan menyusuri lorong gedung sambil memegang mikrofon.',
+    scale: 1.15,
+    offsetY: -2,
+  },
+  {
+    id: 'ms',
+    code: 'MS',
+    name: 'Medium Shot',
+    category: 'Medium / Interaksi',
+    framingGuide: 'Memotong subjek dari batas pinggang hingga sedikit di atas kepala dengan headroom proporsional.',
+    narrativeFunction: 'Shot standar utama untuk dialog, wawancara program majalah udara, dan penyampaian informasi gestur tangan.',
+    emotionalImpact: 'Terasa netral, akrab, dan objektif layaknya jarak percakapan normal manusia.',
+    industryExample: 'Presenter berita di studio membacakan segmen utama atau narasumber talkshow menjawab pertanyaan.',
+    scale: 1.45,
+    offsetY: -12,
+  },
+  {
+    id: 'mcu',
+    code: 'MCU',
+    name: 'Medium Close-Up',
+    category: 'Close / Emosi',
+    framingGuide: 'Membingkai subjek dari bagian dada (di bawah bahu) hingga puncak kepala.',
+    narrativeFunction: 'Membawa penonton lebih dekat kepada pembicara tanpa menghilangkan konteks bahu dan postur tubuh.',
+    emotionalImpact: 'Membangun keterlibatan emosional yang hangat, fokus pada kejujuran ucapan dan mikromimik.',
+    industryExample: 'Wawancara dokumenter mendalam (in-depth interview) saat narasumber menceritakan pengalaman pribadi.',
+    scale: 1.85,
+    offsetY: -26,
+  },
+  {
+    id: 'cu',
+    code: 'CU',
+    name: 'Close-Up',
+    category: 'Close / Emosi',
+    framingGuide: 'Wajah subjek atau objek penting memenuhi hampir seluruh area vertikal bingkai.',
+    narrativeFunction: 'Mengisolasi reaksi emosional paling murni (senyum tipis, air mata, keraguan) atau detail benda kunci.',
+    emotionalImpact: 'Intimasi tinggi, memaksa penonton merasakan langsung tekanan batin atau kebahagiaan tokoh.',
+    industryExample: 'Momen penentuan pemenang kompetisi memasak TV saat wajah peserta menegang menunggu juri.',
+    scale: 2.35,
+    offsetY: -40,
+  },
+  {
+    id: 'ecu',
+    code: 'ECU',
+    name: 'Extreme Close-Up',
+    category: 'Close / Emosi',
+    framingGuide: 'Mengisi layar dengan satu bagian spesifik sangat dekat, misalnya hanya bola mata, bibir bergetar, atau jarum jam.',
+    narrativeFunction: 'Menekankan detail kritis yang menjadi petunjuk plot atau pemicu ketegangan dramatis.',
+    emotionalImpact: 'Sangat intens, mencekam, dan tidak memberi ruang distraksi visual lain.',
+    industryExample: 'Sorotan tajam ke jari tangan yang menekan tombol pemicu atau mata tokoh saat terkejut.',
+    scale: 3.3,
+    offsetY: -54,
+  },
+  {
+    id: 'ots',
+    code: 'OTS',
+    name: 'Over the Shoulder',
+    category: 'Perspektif Khusus',
+    framingGuide: 'Kamera ditempatkan di belakang bahu dan sisi kepala tokoh A (sedikit blur) menghadap ke wajah tokoh B yang sedang berbicara.',
+    narrativeFunction: 'Menjaga orientasi arah pandang (eyeline match) dan mempertegas dinamika hubungan dua karakter dalam satu dialog.',
+    emotionalImpact: 'Mengajak penonton merasa seolah ikut berdiri di dalam percakapan tersebut.',
+    industryExample: 'Adegan drama televisi saat dua tokoh bernegosiasi di ruang kerja atau meja kafe.',
+    scale: 1.65,
+    offsetY: -18,
+    mode: 'ots',
+  },
+  {
+    id: 'pov',
+    code: 'POV',
+    name: 'Point of View Shot',
+    category: 'Perspektif Khusus',
+    framingGuide: 'Kamera mengambil posisi tepat di sudut pandang mata tokoh, menampilkan apa yang dilihat karakter secara langsung.',
+    narrativeFunction: 'Menempatkan penonton langsung ke dalam tubuh atau kesadaran tokoh utama (subjektif).',
+    emotionalImpact: 'Empati maksimal, rasa terkejut, pusing, atau keterlibatan langsung terhadap objek di depan mata.',
+    industryExample: 'Kamera bergerak menelusuri sudut mata siswa SMK saat pertama kali memegang kamera siaran di studio.',
+    scale: 1.5,
+    offsetY: -10,
+    mode: 'pov',
+  },
+];
+
+export const CAMERA_ANGLES: CameraAngleItem[] = [
+  {
+    id: 'eye-level',
+    name: 'Eye Level',
+    position: 'Lensa sejajar tinggi mata subjek (0°)',
+    psychologicalEffect: 'Netral, jujur, dan setara. Penonton memandang subjek sebagai sesama tanpa dominasi.',
+    usageExample: 'Program berita studio, dokumenter wawancara, dan dialog sehari-hari.',
+    tiltDeg: 0,
+    heightPct: 50,
+  },
+  {
+    id: 'high-angle',
+    name: 'High Angle',
+    position: 'Kamera berada di atas garis mata, menunduk sekitar 25°–45°',
+    psychologicalEffect: 'Membuat subjek tampak lebih kecil, rentan, tertekan, atau kalah secara emosional.',
+    usageExample: 'Tokoh yang baru kehilangan pekerjaan duduk sendirian di ruang tunggu.',
+    tiltDeg: 28,
+    heightPct: 24,
+  },
+  {
+    id: 'low-angle',
+    name: 'Low Angle',
+    position: 'Kamera di bawah garis mata, mendongak sekitar 20°–45°',
+    psychologicalEffect: 'Memberi kesan agung, berwibawa, heroik, kuat, atau mengintimidasi.',
+    usageExample: 'Pemimpin upacara berdiri di podium atau atlet yang memasuki lapangan pertandingan.',
+    tiltDeg: -26,
+    heightPct: 76,
+  },
+  {
+    id: 'birds-eye',
+    name: "Bird's Eye View (Top Shot)",
+    position: 'Kamera tepat tegak lurus 90° di atas objek (overhead / drone)',
+    psychologicalEffect: 'Objektif, analitis, memperlihatkan pola tata ruang dan ketidakberdayaan manusia di tengah lingkungan luas.',
+    usageExample: 'Transisi lalu lintas kota di dokumenter atau demonstrasi merakit alat di meja produksi.',
+    tiltDeg: 75,
+    heightPct: 10,
+  },
+  {
+    id: 'frogs-eye',
+    name: "Frog's Eye View",
+    position: 'Kamera menempel hampir menyentuh lantai/tanah mendongak tajam ke atas',
+    psychologicalEffect: 'Sangat dramatis dan tidak biasa, menonjolkan skala raksasa bangunan atau langkah kaki.',
+    usageExample: 'Langkah sepatu tokoh melewati genangan air dengan latar gedung pencakar langit.',
+    tiltDeg: -55,
+    heightPct: 90,
+  },
+  {
+    id: 'dutch-angle',
+    name: 'Dutch Angle (Canted Frame)',
+    position: 'Kamera dimiringkan pada sumbu roll (10°–30°) sehingga horizon tidak datar',
+    psychologicalEffect: 'Ketidakstabilan mental, ketegangan, kebingungan, atau dunia cerita yang sedang kacau.',
+    usageExample: 'Adegan tokoh panik saat dikejar waktu siaran langsung atau momen konfrontasi psikologis.',
+    tiltDeg: 18,
+    heightPct: 50,
+  },
+];
+
+export const CAMERA_MOVEMENTS: CameraMovementItem[] = [
+  {
+    id: 'pan',
+    name: 'Pan (Panning)',
+    axisOrRig: 'Tripod fluid head berputar horizontal (kiri ↔ kanan)',
+    visualEffect: 'Mengikuti pergerakan objek menyamping atau menyapu pemandangan luas tanpa memindahkan posisi tripod.',
+    industryTip: 'Lakukan whip pan cepat sebagai transisi energik antar lokasi pada program majalah TV.',
+    animationType: 'pan',
+  },
+  {
+    id: 'tilt',
+    name: 'Tilt (Tilting)',
+    axisOrRig: 'Tripod fluid head mendongak/menunduk vertikal (atas ↕ bawah)',
+    visualEffect: 'Mengungkap tinggi bangunan, memindai sosok karakter dari sepatu ke wajah, atau menciptakan kejutan.',
+    industryTip: 'Pastikan drag/hambatan fluid head disesuaikan agar gerakan awal dan akhir tidak tersentak.',
+    animationType: 'tilt',
+  },
+  {
+    id: 'dolly',
+    name: 'Dolly / Track',
+    axisOrRig: 'Kamera bergerak fisik maju/mundur (Dolly In/Out) atau menyamping (Truck/Crab) di atas rel/roda',
+    visualEffect: 'Mengubah perspektif ruang secara nyata (efek paralaks), membawa penonton masuk ke ruang batin tokoh.',
+    industryTip: 'Gunakan Dolly In perlahan saat dialog pengakuan penting agar penonton ikut mendekat secara emosional.',
+    animationType: 'dolly',
+  },
+  {
+    id: 'zoom',
+    name: 'Zoom (Optical / Crash Zoom)',
+    axisOrRig: 'Mengubah panjang fokus lensa (focal length) tanpa memindahkan kamera',
+    visualEffect: 'Memperbesar/memperkecil ukuran objek dengan memampatkan ruang (background compression), berbeda rasa dari Dolly.',
+    industryTip: 'Hindari zoom bolak-balik tanpa motivasi naratif; gunakan optical zoom halus pada liputan panggung/olahraga.',
+    animationType: 'zoom',
+  },
+  {
+    id: 'pedestal',
+    name: 'Pedestal (Ped Up / Down)',
+    axisOrRig: 'Mengangkat atau menurunkan badan kamera secara vertikal lurus pada tiang studio/slider vertikal',
+    visualEffect: 'Mengubah ketinggian mata penonton secara mulus, misalnya muncul dari balik meja menuju wajah narasumber.',
+    industryTip: 'Sangat lazim digunakan pada studio berita multikamera menggunakan pedestal hidrolik.',
+    animationType: 'pedestal',
+  },
+  {
+    id: 'handheld',
+    name: 'Handheld',
+    axisOrRig: 'Kamera dipegang langsung oleh operator (bahu atau rig genggam)',
+    visualEffect: 'Menghasilkan getaran organik yang terasa nyata, dokumenter, intim, atau penuh kepanikan.',
+    industryTip: 'Tempelkan siku ke badan dan atur napas untuk mengurangi getaran liar yang melelahkan mata penonton.',
+    animationType: 'handheld',
+  },
+  {
+    id: 'gimbal',
+    name: 'Gimbal / Steadicam',
+    axisOrRig: 'Stabilizer mekanis/motor 3-axis mengikuti langkah operator',
+    visualEffect: 'Gerakan melayang mulus (gliding) menyusuri koridor atau mengitari tokoh (orbit) tanpa guncangan.',
+    industryTip: 'Berjalanlah dengan teknik ninja walk (lutut sedikit ditekuk, tumit ke ujung kaki) untuk menghilangkan pantulan vertikal.',
+    animationType: 'gimbal',
+  },
+];
+
+export const FIELD_CHECKLIST_ITEMS: ChecklistItem[] = [
+  {
+    id: 'chk-1',
+    phase: 'Pra-Produksi',
+    text: 'Breakdown naskah menjadi Shot List & Storyboard lengkap dengan tipe shot dan angle.',
+    safetyOrQualityNote: 'Menghindari pengambilan gambar berulang yang membuang waktu sewa lokasi.',
+  },
+  {
+    id: 'chk-2',
+    phase: 'Pra-Produksi',
+    text: 'Survei lokasi (recce): cek arah cahaya matahari, sumber listrik, dan kebisingan sekitar.',
+    safetyOrQualityNote: 'Catat titik rawan suara bising jalan raya untuk antisipasi posisi mikrofon.',
+  },
+  {
+    id: 'chk-3',
+    phase: 'Persiapan Alat',
+    text: 'Format kartu memori di dalam kamera, cek kapasitas kosong, dan siapkan baterai cadangan penuh.',
+    safetyOrQualityNote: 'Selalu beri label pita warna pada baterai penuh vs baterai kosong.',
+  },
+  {
+    id: 'chk-4',
+    phase: 'Persiapan Alat',
+    text: 'Atur resolusi & frame rate (mis. 1080p/4K 24fps atau 25fps PAL TV Indonesia) dan Shutter Speed 180-degree rule (1/50s).',
+    safetyOrQualityNote: 'Frame rate dan shutter yang konsisten mencegah motion blur patah atau flicker lampu.',
+  },
+  {
+    id: 'chk-5',
+    phase: 'Persiapan Alat',
+    text: 'Kalibrasi White Balance manual (Kelvin / Gray Card) dan periksa fokus dengan Focus Peaking.',
+    safetyOrQualityNote: 'Jangan andalkan Auto White Balance saat merekam adegan dialog agar warna kulit konsisten.',
+  },
+  {
+    id: 'chk-6',
+    phase: 'Persiapan Alat',
+    text: 'Pasang kabel lampu dengan rapi, gunakan gaffer tape, dan pasang sandbag pada kaki light stand (K3 Studio).',
+    safetyOrQualityNote: 'Wajib K3: mencegah tripod lampu tumbang menimpa kru atau talent.',
+  },
+  {
+    id: 'chk-7',
+    phase: 'Saat Pengambilan Gambar (Produksi)',
+    text: 'Rekam Room Tone / Ambience lokasi selama 30 detik dalam keadaan hening sebelum atau sesudah adegan.',
+    safetyOrQualityNote: 'Sangat vital bagi editor suara untuk menambal celah dialog di post-production.',
+  },
+  {
+    id: 'chk-8',
+    phase: 'Saat Pengambilan Gambar (Produksi)',
+    text: 'Gunakan Clapperboard / Slate (atau tepuk tangan sinkronisasi) dan sebutkan nomor Scene-Shot-Take secara jelas.',
+    safetyOrQualityNote: 'Mempercepat sinkronisasi audio eksternal dan memudahkan aksesibilitas kru tunarungu di lokasi.',
+  },
+  {
+    id: 'chk-9',
+    phase: 'Saat Pengambilan Gambar (Produksi)',
+    text: 'Pastikan aturan 180-Degree Rule (Line of Action) terjaga pada shot dialog agar arah pandang tidak tertukar.',
+    safetyOrQualityNote: 'Menjaga penonton tidak bingung siapa melihat siapa saat proses editing.',
+  },
+  {
+    id: 'chk-10',
+    phase: 'Saat Pengambilan Gambar (Produksi)',
+    text: 'Berikan jeda 3–5 detik (pre-roll & post-roll) sebelum "Action!" dan sesudah dialog selesai sebelum "Cut!".',
+    safetyOrQualityNote: 'Memberi ruang aman bagi editor untuk memasang transisi J-Cut, L-Cut, atau dissolve.',
+  },
+];
+
+export const WORKFLOW_STAGES: WorkflowStage[] = [
+  {
+    id: 'wf-1',
+    stepNumber: 1,
+    name: 'Ingest & Organizing',
+    summary: 'Menyalin seluruh file video-audio dari kartu memori ke media penyimpanan dengan backup ganda, lalu mengelompokkannya ke bin berdasarkan Scene/Shot/Audio.',
+    deliverable: 'Folder proyek terstruktur & proxy editing siap pakai.',
+  },
+  {
+    id: 'wf-2',
+    stepNumber: 2,
+    name: 'Rough Cut (Assembly)',
+    summary: 'Menyusun klip-klip terbaik sesuai urutan naskah dan struktur cerita tanpa memikirkan transisi rumit, efek, atau warna.',
+    deliverable: 'Draf alur cerita lengkap berdurasi perkiraan.',
+  },
+  {
+    id: 'wf-3',
+    stepNumber: 3,
+    name: 'Fine Cut (Pacing & Rhythm)',
+    summary: 'Memperhalus ketepatan potongan hingga level frame, membuang jeda berlebih, serta menerapkan J-Cut, L-Cut, dan Cutaway.',
+    deliverable: 'Alur visual bertempo presisi dan mengalir mulus.',
+  },
+  {
+    id: 'wf-4',
+    stepNumber: 4,
+    name: 'Picture Lock',
+    summary: 'Mengunci durasi dan susunan seluruh klip gambar final. Tidak ada lagi penggeseran durasi video agar tim warna dan suara bekerja pada timecode tetap.',
+    deliverable: 'Timeline video terkunci (Locked Timeline).',
+  },
+  {
+    id: 'wf-5',
+    stepNumber: 5,
+    name: 'Color Correction & Grading',
+    summary: 'Menyamakan eksposur/white balance antar kamera (Correction), lalu memberi karakter mood warna sinematik (Grading).',
+    deliverable: 'Tampilan visual seragam dan berkarakter.',
+  },
+  {
+    id: 'wf-6',
+    stepNumber: 6,
+    name: 'Sound Design & Mixing',
+    summary: 'Membersihkan noise dialog, menambahkan Ambience, Foley, BGM dengan Audio Ducking, serta menjaga level loudness siaran (-14 LUFS / -23 LUFS TV).',
+    deliverable: 'Audio jernih seimbang + teks Closed Caption (.srt).',
+  },
+  {
+    id: 'wf-7',
+    stepNumber: 7,
+    name: 'Export & Quality Control (QC)',
+    summary: 'Merender master video (H.264/ProRes) serta mengecek ulang sinkronisasi audio, subtitle, dan keamanan area aman judul (Title Safe).',
+    deliverable: 'Master tayangan siap siar / layar lebar.',
+  },
+];
+
+export const EDITING_CUTS: EditingCutItem[] = [
+  {
+    id: 'j-cut',
+    name: 'J-Cut (Audio Leads Video)',
+    category: 'Kontinuitas & Audio',
+    definition: 'Suara dari adegan berikutnya terdengar masuk lebih dulu beberapa detik sebelum gambarnya muncul di layar (membentuk huruf J pada timeline).',
+    whenToUse: 'Untuk transisi antar lokasi yang mulus dan membuat penonton penasaran terhadap sumber suara.',
+    exampleScene: 'Tokoh masih menatap jendela kelas, lalu terdengar dering bel pabrik/studio TV, baru gambar berpindah ke ruang studio.',
+    timelinePattern: 'jcut',
+    ccTranscript: '[CC: Klip A masih tampak di layar — Suara mesin kamera & aba-aba sutradara dari Klip B sudah terdengar masuk lebih dulu sebelum gambar berpindah.]',
+  },
+  {
+    id: 'l-cut',
+    name: 'L-Cut (Video Leads Audio)',
+    category: 'Kontinuitas & Audio',
+    definition: 'Gambar sudah berpindah ke klip baru, tetapi audio/ucapan dari klip sebelumnya tetap berlanjut mengalir di latar belakang (membentuk huruf L).',
+    whenToUse: 'Saat wawancara dokumenter atau dialog agar penonton bisa melihat reaksi lawan bicara maupun visual B-roll sambil tetap mendengar narasumber.',
+    exampleScene: 'Narasumber berbicara tentang batik tulis, lalu gambar berganti ke close-up canting sementara suara narasumber terus menjelaskan.',
+    timelinePattern: 'lcut',
+    ccTranscript: '[CC: Gambar sudah berpindah ke visual B-roll canting batik, namun suara wawancara narasumber dari klip sebelumnya tetap berlanjut halus.]',
+  },
+  {
+    id: 'match-cut',
+    name: 'Match Cut',
+    category: 'Transisi Kreatif & Ritme',
+    definition: 'Menyambungkan dua shot dari lokasi/waktu berbeda yang memiliki kesamaan bentuk geometris, arah gerak, atau ide visual.',
+    whenToUse: 'Menciptakan transisi puitis yang menghubungkan dua peristiwa atau lompatan waktu secara cerdas.',
+    exampleScene: 'Close-Up roda sepeda berputar di jalanan desa langsung terpotong ke putaran piringan lensa fokus kamera di studio.',
+    timelinePattern: 'match',
+    ccTranscript: '[CC: Transisi visual Match Cut — Gerakan berputar roda sepeda bersambung tepat dengan putaran ring fokus lensa kamera.]',
+  },
+  {
+    id: 'jump-cut',
+    name: 'Jump Cut',
+    category: 'Transisi Kreatif & Ritme',
+    definition: 'Pemotongan langsung pada subjek dan sudut kamera yang hampir sama dengan membuang bagian tengah waktu, menimbulkan kesan melompat.',
+    whenToUse: 'Menunjukkan berjalannya waktu secara cepat, kegelisahan tokoh, atau gaya ritme cepat vlog/edukasi modern.',
+    exampleScene: 'Tokoh menunggu hasil seleksi dari pukul 08.00 hingga sore dengan posisi duduk yang sama namun jam dinding berubah cepat.',
+    timelinePattern: 'jump',
+    ccTranscript: '[CC: Jump Cut cepat — Posisi tokoh tetap sama, waktu meloncat maju dengan bunyi detak jam singkat.]',
+  },
+  {
+    id: 'cutaway',
+    name: 'Cutaway / Insert Shot',
+    category: 'Kontinuitas & Audio',
+    definition: 'Menyisipkan shot objek atau reaksi lain sejenak di tengah adegan utama, lalu kembali ke adegan utama.',
+    whenToUse: 'Menutupi potensi jump cut saat menyunting wawancara, atau menyorot detail petunjuk penting.',
+    exampleScene: 'Di tengah dialog dua tokoh, disisipkan ECU tangan salah satu tokoh meremas secarik kertas lalu kembali ke Medium Shot.',
+    timelinePattern: 'cutaway',
+    ccTranscript: '[CC: Cutaway Insert — Layar menyorot tangan tokoh yang meremas kertas gugup selama 2 detik lalu kembali ke wajah pembicara.]',
+  },
+  {
+    id: 'montage',
+    name: 'Montage',
+    category: 'Transisi Kreatif & Ritme',
+    definition: 'Rangkaian potongan shot pendek berirama yang dirangkai bersama musik untuk meringkas proses panjang menjadi hitungan detik.',
+    whenToUse: 'Menampilkan proses latihan, persiapan produksi kru SMK, atau perkembangan karakter dari waktu ke waktu.',
+    exampleScene: 'Montase 15 detik kru mempersiapkan kamera, memasang lampu, mengetes mikrofon, hingga lampu studio menyala.',
+    timelinePattern: 'montage',
+    ccTranscript: '[CC: Montage ritmis — Rangkaian cepat 6 shot persiapan studio dipadukan musik perkusi bertempo naik.]',
+  },
+];
+
+export const AUDIO_LAYERS: AudioLayerItem[] = [
+  {
+    id: 'dialogue',
+    name: 'Dialogue / Voice Over (VO)',
+    role: 'Jalur vokal utama penyampai informasi dan cerita. Harus paling jernih dan berada di puncak kejelasan.',
+    targetDb: '-12 dB s.d. -6 dB',
+    practicalTip: 'Gunakan High-Pass Filter (~80Hz) untuk membuang dengung AC/angin dan kompressor ringan agar volume konsisten.',
+    ccTranscript: '[CC Audio Dialogue: "Selamat datang di studio produksi SMK. Hari ini kita menyiapkan siaran langsung perdana."]',
+    freqHz: 520,
+  },
+  {
+    id: 'ambience',
+    name: 'Ambience / Room Tone',
+    role: 'Suara latar alami ruang (desau angin, hiruk-pikuk kafe pelan, dengung ruang kelas) agar adegan terasa hidup dan tidak hampa.',
+    targetDb: '-32 dB s.d. -24 dB',
+    practicalTip: 'Jangan pernah biarkan track audio benar-benar sunyi digital (dead air) di antara potongan dialog.',
+    ccTranscript: '[CC Audio Ambience: Suara lembut ruang studio dan hembusan pendingin ruangan pelan di latar belakang.]',
+    freqHz: 220,
+  },
+  {
+    id: 'foley',
+    name: 'Foley & Sound Effects (SFX)',
+    role: 'Suara aksi fisik spesifik (langkah kaki, bunyi clapperboard, gesekan kain, ketukan pintu) yang mempertegas realisme visual.',
+    targetDb: '-18 dB s.d. -12 dB',
+    practicalTip: 'Sinkronkan puncak gelombang (transient) SFX tepat pada frame terjadinya benturan visual.',
+    ccTranscript: '[CC Audio Foley: "KLAK!" — Bunyi papan clapperboard dikatupkan tepat sebelum pengambilan adegan dimulai.]',
+    freqHz: 780,
+  },
+  {
+    id: 'bgm',
+    name: 'BGM + Audio Ducking',
+    role: 'Musik latar pembangun mood emosional. Dengan teknik Audio Ducking, volume musik otomatis turun 8–12 dB saat suara dialog masuk.',
+    targetDb: '-26 dB (saat dialog) / -14 dB (tanpa dialog)',
+    practicalTip: 'Pastikan transisi naik-turun musik (keyframe attack/release) dibuat halus 0.5–1 detik agar tidak terasa putus.',
+    ccTranscript: '[CC Audio BGM Ducking: Musik instrumen hangat mengalun pelan, lalu volumenya meredup halus saat narator mulai berbicara.]',
+    freqHz: 340,
+  },
+];
+
+export const QUIZ_QUESTIONS: QuizQuestion[] = [
+  // BAB 1 (5 Soal: C2 -> C4)
+  {
+    id: 'q1',
+    chapter: 'bab1',
+    bloomLevel: 'C2 (Memahami)',
+    question: 'Dalam membuka sebuah program dokumenter destinasi wisata, shot manakah yang paling tepat untuk memperkenalkan skala geografis lokasi dan posisi kecil subjek di tengah alam?',
+    options: [
+      'Extreme Close-Up (ECU)',
+      'Extreme Long Shot (ELS)',
+      'Medium Close-Up (MCU)',
+      'Over the Shoulder (OTS)',
+    ],
+    correctIndex: 1,
+    explanationCorrect: 'Tepat! Extreme Long Shot (ELS) berfungsi sebagai establishing shot untuk menunjukkan skala lingkungan luas dan menempatkan subjek secara proporsional di dalam lanskap.',
+    explanationWrong: 'Belum tepat. Shot untuk memperkenalkan skala geografis yang sangat luas di awal program adalah Extreme Long Shot (ELS), bukan shot dekat seperti MCU/ECU atau shot dialog OTS.',
+  },
+  {
+    id: 'q2',
+    chapter: 'bab1',
+    bloomLevel: 'C2 (Memahami)',
+    question: 'Batas pemotongan bingkai pada Medium Shot (MS) yang umum dipakai untuk presenter berita atau wawancara standar adalah…',
+    options: [
+      'Dari ujung kepala hingga ujung kaki',
+      'Dari lutut ke atas',
+      'Dari pinggang ke atas dengan headroom proporsional',
+      'Hanya menampilkan bagian mata hingga dagu',
+    ],
+    correctIndex: 2,
+    explanationCorrect: 'Benar! Medium Shot membingkai subjek dari sekitar pinggang hingga atas kepala, cukup untuk membaca ekspresi wajah sekaligus gestur tangan.',
+    explanationWrong: 'Kurang tepat. Dari kepala ke kaki adalah Full Shot, dari lutut ke atas adalah Medium Long Shot (MLS), dan wajah saja adalah Close-Up. Medium Shot dimulai dari pinggang ke atas.',
+  },
+  {
+    id: 'q3',
+    chapter: 'bab1',
+    bloomLevel: 'C3 (Menerapkan)',
+    question: 'Saat menyutradarai adegan dialog penting antara dua tokoh yang duduk berhadapan di meja kafe agar penonton merasakan arah pandang (eyeline) dan kedekatan posisi mereka, shot utama yang digunakan adalah…',
+    options: [
+      'Over the Shoulder (OTS)',
+      'Extreme Long Shot (ELS)',
+      'Full Shot (FS)',
+      'Extreme Close-Up (ECU)',
+    ],
+    correctIndex: 0,
+    explanationCorrect: 'Benar! Over the Shoulder (OTS) menempatkan bahu salah satu tokoh di latar depan sehingga hubungan spasial dan arah pandang percakapan terasa jelas.',
+    explanationWrong: 'Kurang tepat. Untuk menjaga koneksi arah pandang dalam dialog dua karakter di satu ruang, OTS adalah pilihan standar industri.',
+  },
+  {
+    id: 'q4',
+    chapter: 'bab1',
+    bloomLevel: 'C3 (Menerapkan)',
+    question: 'Seorang tokoh sedang menyembunyikan rasa takutnya, namun jarinya tanpa sadar bergetar pelan di balik meja. Shot terbaik untuk membocorkan petunjuk emosional tersebut kepada penonton adalah…',
+    options: [
+      'Long Shot (LS)',
+      'Extreme Close-Up (ECU) pada jari yang bergetar',
+      'Medium Long Shot (MLS)',
+      'Establishing Shot gedung',
+    ],
+    correctIndex: 1,
+    explanationCorrect: 'Tepat sekali! ECU memusatkan 100% perhatian penonton pada detail spesifik seperti jari yang bergetar sebagai subteks emosi.',
+    explanationWrong: 'Belum tepat. Untuk menonjolkan detail kecil krusial (jari bergetar) sebagai petunjuk cerita, dibutuhkan Extreme Close-Up (ECU).',
+  },
+  {
+    id: 'q5',
+    chapter: 'bab1',
+    bloomLevel: 'C4 (Menganalisis)',
+    question: 'Mengapa seorang sutradara memilih berganti dari Medium Shot ke Close-Up tepat saat tokoh mengucapkan pengakuan paling jujur, alih-alih bertahan di Long Shot?',
+    options: [
+      'Karena kamera tidak memiliki ruang baterai untuk merekam latar belakang',
+      'Untuk mengisolasi gangguan visual sekitar dan memaksa penonton merasakan intimasi emosi tokoh secara langsung',
+      'Agar kostum seluruh badan tokoh terlihat lebih lengkap',
+      'Karena Close-Up selalu wajib dipakai di setiap awal adegan',
+    ],
+    correctIndex: 1,
+    explanationCorrect: 'Analisis tepat! Pergeseran ke Close-Up secara visual menyingkirkan latar belakang dan membangun intimasi psikologis pada klimaks emosi.',
+    explanationWrong: 'Kurang tepat. Pemilihan Close-Up didasari motivasi naratif dan emosional—yaitu memfokuskan perhatian pada kejujuran ekspresi wajah saat puncak pengakuan.',
+  },
+
+  // BAB 2 (5 Soal: C2 -> C4)
+  {
+    id: 'q6',
+    chapter: 'bab2',
+    bloomLevel: 'C2 (Memahami)',
+    question: 'Sudut kamera yang memposisikan lensa di bawah garis mata dan mendongak ke atas untuk memberi kesan tokoh berwibawa, kuat, atau mendominasi adalah…',
+    options: [
+      'High Angle',
+      'Eye Level',
+      'Low Angle',
+      "Bird's Eye View",
+    ],
+    correctIndex: 2,
+    explanationCorrect: 'Betul! Low Angle membuat subjek tampak lebih tinggi dan dominan secara psikologis.',
+    explanationWrong: 'Belum tepat. High Angle memberi kesan kecil/rentan, Eye Level netral, sedangkan yang mendongak memberi kesan berwibawa adalah Low Angle.',
+  },
+  {
+    id: 'q7',
+    chapter: 'bab2',
+    bloomLevel: 'C2 (Memahami)',
+    question: 'Apa perbedaan fisik paling mendasar antara pergerakan kamera Dolly In dengan Optical Zoom In?',
+    options: [
+      'Dolly memindahkan seluruh badan kamera mendekati subjek sehingga mengubah perspektif ruang, sedangkan Zoom hanya mengubah focal length lensa',
+      'Zoom memerlukan rel roda, sedangkan Dolly hanya memutar ring lensa',
+      'Dolly hanya bergerak vertikal naik-turun, sedangkan Zoom bergerak kiri-kanan',
+      'Tidak ada perbedaan hasil visual di layar antara keduanya',
+    ],
+    correctIndex: 0,
+    explanationCorrect: 'Benar! Dolly In menghasilkan perubahan paralaks ruang yang alami seolah penonton melangkah mendekat, sedangkan Zoom memampatkan latar belakang.',
+    explanationWrong: 'Kurang tepat. Dolly adalah perpindahan fisik kamera secara nyata di atas track/roda, sedangkan Zoom hanya perubahan optik di dalam lensa.',
+  },
+  {
+    id: 'q8',
+    chapter: 'bab2',
+    bloomLevel: 'C3 (Menerapkan)',
+    question: 'Jika kamera disetel pada frame rate 24 fps untuk tampilan sinematik, menurut aturan 180-degree shutter rule, nilai Shutter Speed yang paling ideal adalah…',
+    options: [
+      '1/24 detik',
+      '1/50 detik (mendekati 1/48 detik)',
+      '1/250 detik',
+      '1/1000 detik',
+    ],
+    correctIndex: 1,
+    explanationCorrect: 'Tepat! Aturan 180-degree rule menetapkan shutter speed = 1 / (2 × frame rate). Untuk 24 fps, nilai paling mendekati pada kamera standar adalah 1/48 atau 1/50 detik agar motion blur tampak alami.',
+    explanationWrong: 'Belum tepat. Rumus 180-degree shutter rule adalah 2 × frame rate. Jadi 2 × 24 = 48 (dibulatkan ke 1/50 detik pada banyak kamera).',
+  },
+  {
+    id: 'q9',
+    chapter: 'bab2',
+    bloomLevel: 'C3 (Menerapkan)',
+    question: 'Dalam tata cahaya Three-Point Lighting di studio wawancara, lampu manakah yang dipasang di belakang atas subjek untuk memisahkan siluet bahu/rambut dari latar belakang gelap?',
+    options: [
+      'Key Light',
+      'Fill Light',
+      'Back Light (Rim Light)',
+      'Ambient Light',
+    ],
+    correctIndex: 2,
+    explanationCorrect: 'Benar! Back Light atau Rim Light menciptakan garis cahaya tipis di tepi rambut dan bahu agar subjek tidak menyatu dengan latar belakang.',
+    explanationWrong: 'Kurang tepat. Key Light adalah cahaya utama, Fill Light melembutkan bayangan wajah, sedangkan pemisah subjek dari latar belakang adalah Back Light.',
+  },
+  {
+    id: 'q10',
+    chapter: 'bab2',
+    bloomLevel: 'C4 (Menganalisis)',
+    question: 'Sebuah adegan memperlihatkan tokoh mengalami serangan panik dan kehilangan arah di koridor sekolah. Kombinasi Angle dan Movement apa yang paling efektif memperkuat psikologi tersebut?',
+    options: [
+      'Eye Level + Tripod terkunci diam',
+      'Dutch Angle (miring) + Handheld yang mengikuti gerakan cepat tokoh',
+      "Bird's Eye View + Slow Optical Zoom Out",
+      'Low Angle statis + Pedestal Down',
+    ],
+    correctIndex: 1,
+    explanationCorrect: 'Analisis brilian! Kemiringan horizon Dutch Angle melambangkan ketidakstabilan batin, sementara gerak Handheld menyalurkan ketegangan fisik ke penonton.',
+    explanationWrong: 'Kurang tepat. Tripod diam terasa terlalu tenang untuk situasi panik. Kombinasi Dutch Angle dan Handheld adalah bahasa visual klasik untuk kekacauan psikologis.',
+  },
+
+  // BAB 3 (5 Soal: C2 -> C4)
+  {
+    id: 'q11',
+    chapter: 'bab3',
+    bloomLevel: 'C2 (Memahami)',
+    question: 'Manakah urutan alur kerja editing (Post-Production) yang paling benar sesuai standar industri?',
+    options: [
+      'Color Grading → Rough Cut → Ingest → Export',
+      'Ingest → Rough Cut → Fine Cut → Picture Lock → Color Grading → Sound Design → Export',
+      'Picture Lock → Ingest → Sound Design → Fine Cut → Export',
+      'Export → Sound Design → Rough Cut → Color Grading',
+    ],
+    correctIndex: 1,
+    explanationCorrect: 'Benar! Gambar harus dikunci dulu (Picture Lock) setelah Ingest, Rough Cut, dan Fine Cut sebelum masuk ke tahap finishing Warna, Suara, dan Export.',
+    explanationWrong: 'Belum tepat. Proses editing selalu dimulai dari Ingest, penyusunan cerita (Rough & Fine Cut), Picture Lock, baru finishing Warna dan Audio hingga Export.',
+  },
+  {
+    id: 'q12',
+    chapter: 'bab3',
+    bloomLevel: 'C2 (Memahami)',
+    question: 'Pada timeline editing, apabila suara dari klip B sudah masuk terdengar 2 detik sebelum gambar klip B muncul menggantikan klip A, teknik ini disebut…',
+    options: [
+      'L-Cut',
+      'J-Cut',
+      'Jump Cut',
+      'Match Cut',
+    ],
+    correctIndex: 1,
+    explanationCorrect: 'Tepat! Karena klip audio menjulur ke kiri mendahului klip video, bentuk potongannya di timeline menyerupai huruf J (J-Cut).',
+    explanationWrong: 'Kurang tepat. Jika audio terdengar lebih dulu sebelum gambarnya berganti disebut J-Cut; sebaliknya jika audio berlanjut setelah gambar berganti disebut L-Cut.',
+  },
+  {
+    id: 'q13',
+    chapter: 'bab3',
+    bloomLevel: 'C3 (Menerapkan)',
+    question: 'Dalam video dokumenter wawancara, ketika narasumber tetap berbicara namun visual berganti ke cuplikan kegiatan bengkel (B-Roll) untuk ilustrasi, teknik potongan yang bekerja adalah…',
+    options: [
+      'L-Cut + Cutaway/B-Roll',
+      'Jump Cut berulang',
+      'Flashback Montage tanpa suara',
+      'Fade to Black',
+    ],
+    correctIndex: 0,
+    explanationCorrect: 'Benar! Audio wawancara terus mengalir ke bawah visual B-Roll (L-Cut) sehingga informasi tetap utuh sekaligus memperkaya visual.',
+    explanationWrong: 'Kurang tepat. Saat suara pembicara terus mengalir di bawah gambar ilustrasi baru, editor sedang menerapkan L-Cut dan Cutaway/B-Roll.',
+  },
+  {
+    id: 'q14',
+    chapter: 'bab3',
+    bloomLevel: 'C3 (Menerapkan)',
+    question: 'Agar suara Voice Over (VO) tetap terdengar jelas bagi penonton saat musik latar (BGM) sedang mengalun, teknik audio mixing apa yang wajib diterapkan editor?',
+    options: [
+      'Menghapus seluruh trek suara ruang dan menaikkan musik ke 0 dB',
+      'Menerapkan Audio Ducking (menurunkan volume BGM saat VO berbicara)',
+      'Mematikan seluruh suara ketika narator berhenti bernapas',
+      'Menggandakan trek musik menjadi stereo ganda',
+    ],
+    correctIndex: 1,
+    explanationCorrect: 'Tepat! Audio Ducking menjaga agar musik latar meredup halus saat dialog/VO masuk dan kembali naik di jeda antar kalimat.',
+    explanationWrong: 'Belum tepat. Musik 0 dB akan menenggelamkan dialog. Solusi standar profesional adalah Audio Ducking agar rasio suara tetap ramah pendengaran.',
+  },
+  {
+    id: 'q15',
+    chapter: 'bab3',
+    bloomLevel: 'C4 (Menganalisis)',
+    question: 'Mengapa Color Correction harus dilakukan lebih dahulu sebelum Color Grading pada tahap finishing gambar?',
+    options: [
+      'Karena Color Grading hanya bisa aktif jika musik sudah diekspor',
+      'Agar seluruh klip dari kamera berbeda memiliki eksposur dan white balance netral yang seragam sebelum diberi gaya warna artistik',
+      'Karena Color Correction otomatis menambahkan subtitle pada layar',
+      'Supaya ukuran file ekspor berkurang hingga 90%',
+    ],
+    correctIndex: 1,
+    explanationCorrect: 'Analisis tepat! Tanpa Color Correction (penyeimbangan awal), penerapan LUT atau Color Grading kreatif akan menghasilkan warna kulit dan kontras yang belang antar shot.',
+    explanationWrong: 'Kurang tepat. Color Correction menormalkan kecerahan, kontras, dan white balance dasar antar shot sehingga Color Grading dapat membangun mood secara konsisten.',
+  },
+];
+
+export const DIRECTOR_GAME_SCENARIOS: DirectorGameScenario[] = [
+  {
+    id: 'dg-1',
+    title: 'Pengkhianatan di Ruang Rapat',
+    genre: 'Drama Misteri',
+    sceneDescription:
+      'Tokoh utama baru saja membuka amplop bukti dan menyadari sahabat terdekatnya adalah pelaku sabotase proyek. Kita ingin penonton merasakan guncangan batin dan isolasi emosional yang tajam.',
+    visualMood: 'tension',
+    correctShot: 'Close-Up (CU)',
+    correctAngle: 'Dutch Angle',
+    correctMovement: 'Dolly In Pelan',
+    shotOptions: ['Extreme Long Shot (ELS)', 'Full Shot (FS)', 'Close-Up (CU)'],
+    angleOptions: ['Eye Level', "Bird's Eye View", 'Dutch Angle'],
+    movementOptions: ['Pan Cepat', 'Dolly In Pelan', 'Pedestal Up'],
+    explanation:
+      'Close-Up menangkap getaran emosi di mata dan wajah, Dutch Angle menekankan guncangan psikologis, dan Dolly In perlahan menarik penonton masuk ke keterkejutan tokoh.',
+  },
+  {
+    id: 'dg-2',
+    title: 'Pembuka Liputan Desa Wisata',
+    genre: 'Dokumenter TV',
+    sceneDescription:
+      'Segmen awal program televisi memperkenalkan keindahan sawah terasering berkabut di pagi hari dengan seorang petani kecil berjalan di pematang sawah.',
+    visualMood: 'establishing',
+    correctShot: 'Extreme Long Shot (ELS)',
+    correctAngle: "Bird's Eye View",
+    correctMovement: 'Pan Lambat',
+    shotOptions: ['Extreme Long Shot (ELS)', 'Medium Close-Up (MCU)', 'Extreme Close-Up (ECU)'],
+    angleOptions: ["Frog's Eye View", "Bird's Eye View", 'Dutch Angle'],
+    movementOptions: ['Handheld Guncang', 'Pan Lambat', 'Crash Zoom'],
+    explanation:
+      'ELS dengan sudut tinggi (Bird’s Eye View) dan Pan lambat memberi orientasi geografis megah sekaligus ketenangan pagi hari.',
+  },
+  {
+    id: 'dg-3',
+    title: 'Negosiasi Tegangan Tinggi',
+    genre: 'Drama Keluarga',
+    sceneDescription:
+      'Ibu dan anak berdebat di meja makan. Kita perlu memperlihatkan wajah sang anak berbicara sambil tetap menjaga kehadiran sosok ibu di tepi bingkai agar arah pandang terjaga.',
+    visualMood: 'dialogue',
+    correctShot: 'Over the Shoulder (OTS)',
+    correctAngle: 'Eye Level',
+    correctMovement: 'Statis (Tripod)',
+    shotOptions: ['Extreme Long Shot (ELS)', 'Over the Shoulder (OTS)', 'Point of View (POV)'],
+    angleOptions: ['Eye Level', "Frog's Eye View", "Bird's Eye View"],
+    movementOptions: ['Statis (Tripod)', 'Crash Zoom', 'Whip Pan'],
+    explanation:
+      'OTS dengan Eye Level menjaga kesetaraan dialog dan eyeline match, sementara tripod statis membuat penonton fokus pada isi percakapan.',
+  },
+  {
+    id: 'dg-4',
+    title: 'Langkah Sang Juara ke Panggung',
+    genre: 'Program Inspirasi',
+    sceneDescription:
+      'Siswa SMK peraih medali Lomba Kompetensi Siswa berjalan mantap menuju podium penyerahan piala dengan sorotan lampu panggung dramatis di belakangnya.',
+    visualMood: 'heroic',
+    correctShot: 'Medium Long Shot (MLS)',
+    correctAngle: 'Low Angle',
+    correctMovement: 'Gimbal / Steadicam',
+    shotOptions: ['Extreme Close-Up (ECU)', 'Medium Long Shot (MLS)', 'Over the Shoulder (OTS)'],
+    angleOptions: ['High Angle', 'Low Angle', 'Eye Level'],
+    movementOptions: ['Gimbal / Steadicam', 'Statis (Tripod)', 'Zoom Out'],
+    explanation:
+      'Low Angle membangun aura kebanggaan dan kemenangan, MLS menampilkan langkah penuh percaya diri, dan Gimbal mengiringi langkahnya secara mulus.',
+  },
+  {
+    id: 'dg-5',
+    title: 'Kejar-Kejaran Waktu Deadline',
+    genre: 'Aksi Komedi Sekolah',
+    sceneDescription:
+      'Tim reporter sekolah berlari menyusuri koridor ramai membawa kaset liputan 1 menit sebelum siaran dimulai. Penonton harus merasakan energi kacau dan terburu-buru.',
+    visualMood: 'chaos',
+    correctShot: 'Medium Shot (MS)',
+    correctAngle: 'Eye Level',
+    correctMovement: 'Handheld',
+    shotOptions: ['Extreme Long Shot (ELS)', 'Medium Shot (MS)', 'Extreme Close-Up (ECU)'],
+    angleOptions: ['Eye Level', "Bird's Eye View", 'High Angle'],
+    movementOptions: ['Handheld', 'Statis (Tripod)', 'Tilt Lambat'],
+    explanation:
+      'Handheld di ketinggian Eye Level mengikuti gerak tubuh Medium Shot menciptakan energi dokumenter yang nyata, cepat, dan penuh urgensi.',
+  },
+  {
+    id: 'dg-6',
+    title: 'Membuka Petunjuk Rahasia',
+    genre: 'Film Pendek Misteri',
+    sceneDescription:
+      'Karakter menemukan sebuah jam saku tua berukir inisial misterius di dalam laci, lalu kamera memperlihatkan persis apa yang dilihat matanya.',
+    visualMood: 'discovery',
+    correctShot: 'Point of View (POV)',
+    correctAngle: 'High Angle',
+    correctMovement: 'Tilt Turun',
+    shotOptions: ['Full Shot (FS)', 'Point of View (POV)', 'Long Shot (LS)'],
+    angleOptions: ['High Angle', 'Low Angle', "Frog's Eye View"],
+    movementOptions: ['Tilt Turun', 'Whip Pan', 'Pedestal Up'],
+    explanation:
+      'POV menunduk (High Angle) dengan Tilt turun meniru pandangan mata tokoh yang menunduk ke dalam laci untuk menemukan benda petunjuk.',
+  },
+];
+
+export const TIMELINE_CHALLENGES: TimelineChallenge[] = [
+  {
+    id: 'tl-workflow',
+    title: 'Misi 1: Urutkan Alur Kerja Post-Production',
+    instruction:
+      'Susun 7 tahapan editing berikut dari langkah paling awal hingga ekspor tayangan akhir agar tidak terjadi revisi kacau antar tim gambar, warna, dan suara.',
+    blocks: [
+      {
+        id: 'b-1',
+        label: 'Ingest & Organizing',
+        description: 'Backup file kamera dan rapikan folder bin Scene/Audio.',
+        correctOrder: 1,
+      },
+      {
+        id: 'b-2',
+        label: 'Rough Cut',
+        description: 'Rangkai alur cerita dasar sesuai skenario.',
+        correctOrder: 2,
+      },
+      {
+        id: 'b-3',
+        label: 'Fine Cut',
+        description: 'Perhalus ritme, J-Cut/L-Cut, dan ketepatan frame.',
+        correctOrder: 3,
+      },
+      {
+        id: 'b-4',
+        label: 'Picture Lock',
+        description: 'Kunci susunan dan durasi gambar final sebelum finishing.',
+        correctOrder: 4,
+      },
+      {
+        id: 'b-5',
+        label: 'Color Correction & Grading',
+        description: 'Samakan eksposur lalu bentuk mood warna sinematik.',
+        correctOrder: 5,
+      },
+      {
+        id: 'b-6',
+        label: 'Sound Design & Mixing',
+        description: 'Rapikan dialog, foley, ambience, audio ducking & subtitle.',
+        correctOrder: 6,
+      },
+      {
+        id: 'b-7',
+        label: 'Export & Quality Control',
+        description: 'Render master video dan cek ulang audio/caption.',
+        correctOrder: 7,
+      },
+    ],
+  },
+  {
+    id: 'tl-story',
+    title: 'Misi 2: Susun Sekuens Adegan Pembuka Bengkel Film',
+    instruction:
+      'Susun 6 klip berikut menjadi sekuens visual sinematik yang runtut dari pengenalan ruang besar menuju detail aksi dan emosi karakter.',
+    blocks: [
+      {
+        id: 's-1',
+        label: '1. ELS Gedung Studio Sekolah (Pagi)',
+        description: 'Memperkenalkan lokasi dan suasana pagi hari (Establishing).',
+        correctOrder: 1,
+      },
+      {
+        id: 's-2',
+        label: '2. FS Siswa Masuk Membawa Tas Kamera',
+        description: 'Memperlihatkan tokoh utama dan aksi berjalan di koridor.',
+        correctOrder: 2,
+      },
+      {
+        id: 's-3',
+        label: '3. MS Siswa Menyiapkan Tripod & Kamera',
+        description: 'Menyorot interaksi tangan tokoh dengan peralatan produksi.',
+        correctOrder: 3,
+      },
+      {
+        id: 's-4',
+        label: '4. ECU Jari Memutar Ring Fokus Lensa',
+        description: 'Detail tajam persiapan teknis sebelum pengambilan gambar.',
+        correctOrder: 4,
+      },
+      {
+        id: 's-5',
+        label: '5. OTS Sutradara Memberi Arahan ke Kamerawan',
+        description: 'Menunjukkan kerja sama dua kru di dalam satu ruang.',
+        correctOrder: 5,
+      },
+      {
+        id: 's-6',
+        label: '6. CU Senyum Puas Saat Monitor Menyala',
+        description: 'Menutup sekuens dengan reaksi emosional positif tokoh.',
+        correctOrder: 6,
+      },
+    ],
+  },
+];
+
+export const CASE_STUDIES: CaseStudyPrompt[] = [
+  {
+    id: 'case-news',
+    title: 'Studi Kasus 1: Teaser Berita Investigasi (45 Detik)',
+    format: 'Program Berita TV / Dokumenter Pendek',
+    duration: '45 Detik',
+    brief:
+      'Redaksi TV sekolah menugaskan timmu membuat teaser investigasi mengenai penumpukan sampah plastik di saluran irigasi belakang pasar. Bagaimana rancangan minimal 4 shot berurutan, sudut kamera, serta trik audio J-Cut/L-Cut untuk membangun rasa penasaran tanpa mengungkap seluruh fakta dulu?',
+    guidingQuestions: [
+      'Shot pembuka apa yang memperlihatkan skala lokasi tanpa langsung membocorkan narasumber?',
+      'Sudut kamera & pergerakan apa yang cocok untuk menciptakan kesan investigatif?',
+      'Bagaimana cara memakai J-Cut atau Ambience + VO agar penonton bertahan menonton?',
+    ],
+    sampleScaffold:
+      'Shot 1 (ELS / Bird’s Eye / Pan Lambat): ...\nShot 2 (ECU / Low Angle / Statis): ...\nShot 3 (OTS / Eye Level / Handheld): ...\nStrategi Audio & Editing (J-Cut / VO / BGM): ...',
+  },
+  {
+    id: 'case-drama',
+    title: 'Studi Kasus 2: Adegan Dialog Konflik 2 Tokoh (1 Menit)',
+    format: 'Film Pendek / Drama Televisi',
+    duration: '60 Detik',
+    brief:
+      'Dua sahabat (Raka dan Dinda) berdebat di ruang OSIS karena salah satu diam-diam mengundurkan diri dari lomba film nasional. Rancang daftar shot (Shot List) beserta perubahan ukuran shot dari awal hingga puncak konflik, pengaturan Three-Point Lighting, dan menjaga 180-degree rule.',
+    guidingQuestions: [
+      'Mulai dari shot apa untuk menunjukkan posisi mereka berdua, lalu berubah ke shot apa saat emosi memuncak?',
+      'Bagaimana mencegah kamera melanggar Line of Action (180-degree rule)?',
+      'Bagaimana penempatan Key Light dan Back Light untuk memberi kesan dramatis?',
+    ],
+    sampleScaffold:
+      'Shot 1 (Establishing / MS / Eye Level): ...\nShot 2–3 (OTS bergantian + jaga 180° rule): ...\nShot Klimaks (CU / Dutch Angle / Dolly In): ...\nTata Cahaya & Audio Ducking: ...',
+  },
+  {
+    id: 'case-umkm',
+    title: 'Studi Kasus 3: Video Profil UMKM Kuliner Lokal (60 Detik)',
+    format: 'Fitur Komersial / Majalah Udara PSPT',
+    duration: '60 Detik',
+    brief:
+      'Kamu diminta membuat profil UMKM keripik tempe rumahan agar tampil menggugah selera dan humanis. Susun rencana shot B-Roll proses produksi (Montage), shot wawancara pemilik usaha (L-Cut), serta pilihan Color Grading dan Foley suara renyah.',
+    guidingQuestions: [
+      'Bagaimana memadukan wawancara pemilik (MCU) dengan B-Roll penggorengan menggunakan L-Cut?',
+      'Shot apa yang paling menonjolkan tekstur renyah produk?',
+      'Mood Color Grading (hangat vs dingin) apa yang sesuai dan Foley apa yang direkam?',
+    ],
+    sampleScaffold:
+      'Pembuka (FS / Gimbal Orbit): ...\nWawancara & L-Cut (MCU + B-Roll ECU): ...\nMontage Produksi & Foley Suara Renyah: ...\nColor Grading & Ekspor Aksesibel (Subtitle/CC): ...',
+  },
+];
+
+export const RUBRIC_CRITERIA: RubricCriterion[] = [
+  {
+    id: 'teknis',
+    name: 'Pengetahuan Teknis',
+    weight: 20,
+    focus: 'Ketepatan identifikasi tipe shot, camera angle, camera movement, dan istilah post-production.',
+    levels: {
+      4: 'Menguasai seluruh istilah shot (ELS–POV), angle, pergerakan kamera, dan alur editing dengan tepat serta mampu menjelaskan alasan naratifnya secara mandiri.',
+      3: 'Mengidentifikasi mayoritas tipe shot, angle, dan teknik editing dengan akurat (minimal 80% tepat) dengan penjelasan logis.',
+      2: 'Memahami istilah dasar seperti Long Shot, Close-Up, dan Pan, namun masih tertukar pada istilah lanjutan (OTS, J-Cut/L-Cut, 180° shutter rule).',
+      1: 'Sering keliru membedakan ukuran shot, sudut kamera, maupun tahapan kerja editing dan membutuhkan pendampingan intensif.',
+    },
+  },
+  {
+    id: 'komposisi',
+    name: 'Perencanaan & Komposisi Gambar',
+    weight: 30,
+    focus: 'Framing (Rule of Thirds, headroom), fokus tajam, eksposur tepat, three-point lighting, dan variasi shot list.',
+    levels: {
+      4: 'Shot list sangat variatif dan sinematik; komposisi Rule of Thirds & headroom presisi, fokus konsisten tajam, eksposur & three-point lighting seimbang.',
+      3: 'Komposisi gambar rapi, fokus dan eksposur tepat di hampir seluruh adegan, serta menggunakan variasi minimal 4 jenis shot berbeda.',
+      2: 'Komposisi cukup terbaca, namun masih terdapat headroom berlebih/terpotong, cahaya kurang merata, atau variasi shot masih monoton.',
+      1: 'Gambar tidak stabil/buram, overexposed/underexposed berat, tidak menerapkan perencanaan shot list maupun aturan dasar framing.',
+    },
+  },
+  {
+    id: 'editing',
+    name: 'Teknik Editing & Penceritaan Visual',
+    weight: 30,
+    focus: 'Kelancaran transisi (J-Cut/L-Cut/Match Cut), pacing ritme, keselarasan color grading, kejernihan audio/ducking.',
+    levels: {
+      4: 'Pacing alur sangat hidup tanpa jeda mati; transisi audio-visual halus (J/L-Cut), color grading konsisten membangun mood, audio jernih + subtitle/CC lengkap.',
+      3: 'Urutan cerita jelas dan mengalir baik, warna antar klip seragam, volume dialog terbaca jelas di atas musik latar (ducking baik).',
+      2: 'Cerita dapat dipahami, tetapi masih terasa jump cut mengganggu, warna antar klip agak belang, atau musik latar sesekali menutupi suara dialog.',
+      1: 'Potongan klip terputus-putus tanpa kontinuitas, audio tidak seimbang/berisik, dan belum melewati tahap color correction maupun sound mixing.',
+    },
+  },
+  {
+    id: 'sikap',
+    name: 'Kreativitas & Sikap Kerja',
+    weight: 20,
+    focus: 'Orisinalitas ide, kolaborasi tim produksi, kepatuhan K3 studio, dan penerapan etika siaran serta aksesibilitas.',
+    levels: {
+      4: 'Menunjukkan ide kreatif orisinal, memimpin/berkolaborasi aktif dengan tim, disiplin K3 alat (sandbag/kabel rapi), serta menghadirkan karya ramah disabilitas (teks/caption).',
+      3: 'Bekerja sama dengan baik sesuai pembagian tugas kru, mematuhi prosedur K3 alat, dan menyelesaikan proyek tepat waktu.',
+      2: 'Cukup terlibat dalam tugas kelompok namun masih pasif dalam inisiatif kreatif atau perlu diingatkan soal kerapian alat/K3.',
+      1: 'Kurang berkolaborasi, mengabaikan prosedur keselamatan peralatan studio, atau tidak menyelesaikan tanggung jawab produksi.',
+    },
+  },
+];
+
+export function getPredikatInfo(score: number): {
+  level: 1 | 2 | 3 | 4;
+  label: string;
+  description: string;
+} {
+  if (score >= 91) {
+    return {
+      level: 4,
+      label: 'Sangat Mahir (91–100)',
+      description: 'Desain visual/audio sinematik kuat, konsisten, kreatif, dan minim kesalahan teknis.',
+    };
+  }
+  if (score >= 81) {
+    return {
+      level: 3,
+      label: 'Mahir (81–90)',
+      description: 'Teknik dasar kamera, pencahayaan, dan editing tepat dengan alur cerita jelas.',
+    };
+  }
+  if (score >= 70) {
+    return {
+      level: 2,
+      label: 'Cukup (70–80)',
+      description: 'Konsep dasar dipahami, perlu perbaikan konsistensi framing, pacing, atau audio mixing.',
+    };
+  }
+  return {
+    level: 1,
+    label: 'Perlu Bimbingan (<70)',
+    description: 'Masih membutuhkan pendampingan intensif pada dasar framing, pengoperasian alat, dan alur editing.',
+  };
+}
